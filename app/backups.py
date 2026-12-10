@@ -20,7 +20,7 @@ from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import MetaData, delete, inspect, text
+from sqlalchemy import MetaData, delete, inspect, null, select, text
 from cryptography.fernet import Fernet, InvalidToken
 
 from app.config import settings
@@ -61,6 +61,18 @@ def _decode(value):
     if kind == "decimal": return Decimal(raw)
     if kind == "bytes": return base64.b64decode(raw)
     return value
+
+
+# Review thumbnails are short-lived and must never leave the database: they are
+# not written to backups, and skipping them at SQL level keeps them out of memory.
+_EXCLUDED_COLUMNS = {"attendance_fingerprints": {"image_data"}}
+
+
+def _backup_select(table):
+    excluded = _EXCLUDED_COLUMNS.get(table.name, set())
+    if not excluded:
+        return table.select()
+    return select(*[null().label(col.name) if col.name in excluded else col for col in table.c])
 
 
 def _metadata() -> MetaData:
@@ -142,7 +154,7 @@ def create_full_backup(target: Path | None = None) -> Path:
         for table in metadata.sorted_tables:
             rows = [
                 {key: _encode(value) for key, value in row.items()}
-                for row in conn.execute(table.select()).mappings()
+                for row in conn.execute(_backup_select(table)).mappings()
             ]
             tables[table.name] = rows
             counts[table.name] = len(rows)

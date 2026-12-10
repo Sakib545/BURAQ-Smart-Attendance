@@ -82,13 +82,13 @@ def clear_state(phone):
 
 
 def review_thumbnail(image_bytes: bytes) -> str:
-    """Return a small JPEG preview suitable for durable database storage."""
+    """Return a small JPEG preview kept only until HR/Admin reviews the check-in."""
     try:
         with Image.open(io.BytesIO(image_bytes)) as source:
             image = ImageOps.exif_transpose(source).convert("RGB")
-            image.thumbnail((540, 675), Image.Resampling.LANCZOS)
+            image.thumbnail((360, 450), Image.Resampling.LANCZOS)
             output = io.BytesIO()
-            image.save(output, format="JPEG", quality=68, optimize=True)
+            image.save(output, format="JPEG", quality=60, optimize=True)
         return base64.b64encode(output.getvalue()).decode("ascii")
     except Exception:
         logging.getLogger(__name__).warning("selfie review thumbnail failed", exc_info=True)
@@ -502,7 +502,7 @@ def approve_pending_attendance(fingerprint_id: int, actor: str) -> dict | None:
                 result = f"Check-in approved at {submitted.strftime('%I:%M %p')} · {attendance_shift_label(attendance_shift)}"
             c.execute("INSERT INTO attendance_evidence(employee_id,action,latitude,longitude,distance_meters,image_media_id,verified) VALUES(?,?,?,?,?,?,?)",
                       (item["id"], action, item["fingerprint_latitude"], item["fingerprint_longitude"], item["fingerprint_distance"], item["fingerprint_media_id"], True))
-            c.execute("UPDATE attendance_fingerprints SET review_status='approved',reviewed_by=?,reviewed_at=CURRENT_TIMESTAMP,attendance_applied=?,attendance_result=? WHERE id=? AND review_status='pending'",
+            c.execute("UPDATE attendance_fingerprints SET review_status='approved',image_data=NULL,reviewed_by=?,reviewed_at=CURRENT_TIMESTAMP,attendance_applied=?,attendance_result=? WHERE id=? AND review_status='pending'",
                       (actor, True, result, fingerprint_id))
         elif action == "check_out":
             today = submitted.date(); yesterday = today - timedelta(days=1)
@@ -531,7 +531,7 @@ def approve_pending_attendance(fingerprint_id: int, actor: str) -> dict | None:
                       (submitted_text, early, attendance["id"]))
             c.execute("INSERT INTO attendance_evidence(employee_id,action,latitude,longitude,distance_meters,image_media_id,verified) VALUES(?,?,?,?,?,?,?)",
                       (item["id"], action, item["fingerprint_latitude"], item["fingerprint_longitude"], item["fingerprint_distance"], item["fingerprint_media_id"], True))
-            c.execute("UPDATE attendance_fingerprints SET review_status='approved',reviewed_by=?,reviewed_at=CURRENT_TIMESTAMP,attendance_applied=?,attendance_result=? WHERE id=? AND review_status='pending'",
+            c.execute("UPDATE attendance_fingerprints SET review_status='approved',image_data=NULL,reviewed_by=?,reviewed_at=CURRENT_TIMESTAMP,attendance_applied=?,attendance_result=? WHERE id=? AND review_status='pending'",
                       (actor, True, result, fingerprint_id))
 
     return {
