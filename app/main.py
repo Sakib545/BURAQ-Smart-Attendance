@@ -3744,7 +3744,7 @@ def review_duplicate(request: Request, fingerprint_id: int, action: str, backgro
                 FROM attendance_fingerprints f JOIN employees e ON e.id=f.employee_id
                 WHERE f.id=? AND f.review_status='pending'""",(fingerprint_id,)).fetchone()
             if not row: raise HTTPException(404,"Pending selfie not found or already reviewed")
-            c.execute("UPDATE attendance_fingerprints SET review_status='rejected',reviewed_by=?,reviewed_at=CURRENT_TIMESTAMP,attendance_result='Rejected by HR/Admin' WHERE id=? AND review_status='pending'",(actor,fingerprint_id))
+            c.execute("UPDATE attendance_fingerprints SET review_status='rejected',image_data=NULL,reviewed_by=?,reviewed_at=CURRENT_TIMESTAMP,attendance_result='Rejected by HR/Admin' WHERE id=? AND review_status='pending'",(actor,fingerprint_id))
             if row["notification_phone"]:
                 notify=(row["notification_phone"],row["name"],row["action"],False,float(row["duplicate_score"] or 0),"")
     audit(request,action,"attendance_fingerprint",str(fingerprint_id),status)
