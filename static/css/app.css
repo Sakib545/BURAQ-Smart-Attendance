@@ -2269,3 +2269,14 @@ body:has(.login) {
   .festive-banner, .festive-banner::after { animation: none !important; }
 }
 @media print { .festive-banner { display: none !important; } }
+
+/* Login page: banner sits with the card, button in flag green */
+[data-festive="victory"] body:has(.login) .festive-banner {
+  max-width: 388px; margin: 4vh auto 0; background: rgba(0, 0, 0, .2);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+[data-festive="victory"] body:has(.login) .festive-banner::after { display: none; }
+[data-festive="victory"] body:has(.login) .login { padding-top: 5vh; }
+[data-festive="victory"] .login form .btn { background: var(--bd-green); }
+[data-festive="victory"] .login form .btn:hover { background: #007a59; }

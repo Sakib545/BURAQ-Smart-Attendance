@@ -58,6 +58,7 @@ box-shadow:0 10px 24px -12px rgba(0,106,78,.7);position:relative;overflow:hidden
 .festive-banner::after{content:"";position:absolute;right:-18px;top:-18px;width:76px;height:76px;border-radius:50%;background:#f42a41;opacity:.9}
 .festive-banner div{position:relative;z-index:1;display:grid;line-height:1.3}.festive-banner b{font-size:16px}
 .festive-banner span{font-size:13px;color:#d4efe4}.festive-flag{flex:0 0 auto;border-radius:3px;box-shadow:0 0 0 1.5px rgba(255,255,255,.55);position:relative;z-index:1}
-body.festive-victory{border-top:4px solid #f42a41}
-.festive-wrap{padding:12px 16px 0}
+body.festive-victory{border-top:4px solid #f42a41;--forest:#00553f;--forest-2:#006a4e}
+.festive-wrap{padding:14px 16px 0;background:var(--forest,#0E3B2E)}
+.festive-wrap .festive-banner{margin-bottom:0;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 </style>"""
