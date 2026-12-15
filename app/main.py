@@ -23,7 +23,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from app import ui, special_duties
+from app import ui, special_duties, festive
 from app.config import settings
 from app.database import database_kind, database_ok, database_warning, get_db, init_db
 from app.runtime import configured, get_setting, set_setting, import_environment_defaults, get_stored_setting, restore_stored_setting
@@ -3877,7 +3877,7 @@ def attendance_location_page(t: str = Query(..., min_length=20)):
         .pin{{font-size:50px}} h1{{margin:8px 0;font-size:28px}} .hello{{font-size:17px;line-height:1.55;color:#465b54}}
         .status{{margin:22px 0;padding:16px;border-radius:14px;background:#eef7f3;line-height:1.5}} .status.success{{background:#dcfce7;color:#166534}} .status.error{{background:#fff1f2;color:#9f1239}} .status.working{{background:#eff6ff;color:#1e40af}}
         button{{width:100%;border:0;border-radius:14px;padding:16px;background:#07875f;color:#fff;font-size:18px;font-weight:750;cursor:pointer}} button:disabled{{opacity:.55}} .note{{margin:18px 0 0;color:#71827c;font-size:14px;line-height:1.5}}
-      </style></head><body>{content}</body></html>"""
+      </style>{festive.STANDALONE_CSS if festive.current() else ""}</head><body>{festive.banner(festive.current())}{content}</body></html>"""
     return HTMLResponse(page, headers={"Cache-Control": "no-store, private"})
 
 

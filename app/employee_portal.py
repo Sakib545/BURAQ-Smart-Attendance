@@ -19,6 +19,7 @@ from calendar import monthrange
 from datetime import date, datetime, timedelta
 from html import escape
 
+from app import festive
 from fastapi import APIRouter, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 
@@ -224,6 +225,10 @@ def _shell(body: str, title: str = "আমার BURAQ", status: int = 200, tabs
         items = [("today", "আজ"), ("month", "মাস"), ("leave", "ছুটি"), ("salary", "বেতন")]
         nav = "<nav class='tabs' aria-label='Sections'><div>" + "".join(
             f"<a href='/me#{key}'>{ICONS[key]}<span>{label}</span></a>" for key, label in items) + "</div></nav>"
+    theme = festive.current()
+    _festive_css = festive.STANDALONE_CSS if theme else ""
+    _festive_cls = f" festive-{theme['key']}" if theme else ""
+    _festive_top = f"<div class='festive-wrap'>{festive.banner(theme)}</div>" if theme else ""
     return HTMLResponse(
         "<!doctype html><html lang='bn'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>"
@@ -232,7 +237,7 @@ def _shell(body: str, title: str = "আমার BURAQ", status: int = 200, tabs
         "<link rel='icon' href='/me/icon.svg' type='image/svg+xml'><link rel='apple-touch-icon' href='/me/icon.svg'>"
         "<link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>"
         "<link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap'>"
-        f"{STYLE}</head><body class='{page_class}'>{body}{nav}</body></html>",
+        f"{STYLE}{_festive_css}</head><body class='{page_class}{_festive_cls}'>{_festive_top}{body}{nav}</body></html>",
         status_code=status, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
 

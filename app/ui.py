@@ -15,6 +15,8 @@ from typing import Callable
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
+from app import festive
+
 TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "templates"
 
 # Cache-busting token. Changes on every deploy, so a new stylesheet is never
@@ -216,7 +218,10 @@ def render_page(
     today_line: str = "",
 ) -> str:
     nav_groups = nav_groups or []
+    theme = festive.current()
     return env.get_template("base.html").render(
+        festive=theme,
+        festive_banner=festive.banner(theme),
         title=title,
         body=Markup(iconify(body)),
         sprite=sprite(),
