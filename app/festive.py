@@ -70,7 +70,7 @@ def banner(theme: dict | None) -> Markup:
     if not theme:
         return Markup("")
     quote = theme.get("quote", "")
-    q = f"<q>{quote}</q>" if quote else ""
+    q = f"<em>\u201c{quote}\u201d</em>" if quote else ""
     return Markup(
         f"{BANNER_CSS}<div class='festive-banner' role='note'>"
         f"<span class='festive-flagpole'>{flag_svg(34)}</span>"
@@ -88,7 +88,7 @@ background:repeating-linear-gradient(115deg,#fff 0 1px,transparent 1px 22px)}
 .festive-text{position:relative;display:grid;gap:1px;min-width:0;flex:1}
 .festive-text b{font-size:19px;font-weight:600;letter-spacing:-.01em}
 .festive-text span{font-size:13.5px;color:#d4efe4}
-.festive-text q{font-size:13px;color:#ffd5da;margin-top:3px;font-style:italic;quotes:"\201C" "\201D"}
+.festive-text em{font-size:13px;color:#ffd5da;margin-top:3px;font-style:italic}
 .festive-flagpole{position:relative;padding-left:5px;flex:0 0 auto}
 .festive-flagpole::before{content:"";position:absolute;left:0;top:-4px;bottom:-14px;width:2.5px;border-radius:2px;background:#e9f3ee}
 .festive-flag{display:block;border-radius:2px;transform-origin:left center;animation:fb-flutter 3.2s ease-in-out infinite;
@@ -111,7 +111,7 @@ animation-delay:var(--d)}
 .festive-petals i:nth-child(4n){animation-duration:6.2s}
 @keyframes fb-fall{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.95}
 100%{opacity:0;transform:translate(calc(var(--p) * 3px - 26px),105vh) rotate(calc(var(--p) * 47deg + 200deg))}}
-@media(max-width:620px){.festive-memorial{width:104px;height:66px;margin-right:-10px}.festive-text q{display:none}.festive-text b{font-size:17px}}
+@media(max-width:620px){.festive-memorial{width:104px;height:66px;margin-right:-10px}.festive-text em{display:none}.festive-text b{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.festive-banner,.festive-sun,.festive-flag,.festive-walls path{animation:none!important}
 .festive-walls path{stroke-dashoffset:0}}
 @media print{.festive-banner,.festive-petals{display:none!important}}

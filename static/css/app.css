@@ -2228,7 +2228,7 @@ body:has(.login) {
 /* Login: flag field behind the card */
 [data-festive="victory"] body:has(.login) {
   background:
-    radial-gradient(circle at 50% 30%, #f42a41 0 min(26vw, 210px), transparent calc(min(26vw, 210px) + 1px)),
+    radial-gradient(circle at 50% 62%, #f42a41 0 min(34vw, 270px), transparent calc(min(34vw, 270px) + 1px)),
     linear-gradient(180deg, #007a59, #00432f);
 }
 [data-festive="victory"] .login-mark { background: var(--bd-red); border-radius: 50%; box-shadow: 0 8px 20px -6px rgba(244, 42, 65, .6); }
@@ -2237,7 +2237,7 @@ body:has(.login) {
 
 /* Login page: banner sits with the card, button in flag green */
 [data-festive="victory"] body:has(.login) .festive-banner {
-  max-width: 460px; margin: 4vh auto 0; background: rgba(0, 0, 0, .2);
+  max-width: 600px; margin: 4vh auto 0; background: rgba(0, 0, 0, .2);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
