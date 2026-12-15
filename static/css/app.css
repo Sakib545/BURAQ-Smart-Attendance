@@ -1922,3 +1922,267 @@ input:focus, select:focus, textarea:focus {
   input, select, textarea { transition: none; }
   a.card:hover, .control-card:hover, .dashboard-kpi-link:hover { transform: none; }
 }
+
+/* ==========================================================================
+   BURAQ Smart Attendance — v10.1 "smooth" layer
+   Append LAST. Presentation only: no route, data or permission changes.
+
+   1. Calmer canvas, rounder surfaces, deeper sidebar
+   2. Motion: page enter, card stagger, page-to-page cross-fade,
+      a thin progress bar while the next page loads
+   3. Mobile: floating tab bar, 16px inputs (no iOS zoom), bigger targets
+   4. Login: brand panel + roomier form
+   Everything moving is switched off under prefers-reduced-motion.
+   ========================================================================== */
+
+:root {
+  --canvas: #f3f5f2;
+  --r: 12px;
+  --r-lg: 18px;
+  --r-md: 12px;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-io: cubic-bezier(.65, 0, .35, 1);
+  --accent-soft: #64d0a6;
+  --sidebar-grad: linear-gradient(180deg, #0d4433 0%, #0b3b2e 42%, #08291f 100%);
+}
+
+[data-theme="dark"] {
+  --canvas: #0b110e;
+  --surface: #131b18;
+  --surface-2: #19231f;
+  --sidebar-grad: linear-gradient(180deg, #0c2a21 0%, #091f19 55%, #06140f 100%);
+}
+
+html { scroll-behavior: smooth; }
+::selection { background: color-mix(in srgb, var(--present) 24%, transparent); }
+
+/* Gentle theme switch instead of a hard flash */
+body, .card, .topbar, .tabbar, input, select, textarea, .btn.secondary {
+  transition-property: background-color, border-color, color, box-shadow, transform;
+  transition-duration: .22s;
+  transition-timing-function: ease;
+}
+
+/* Thin scrollbars that match the surface */
+* { scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--rule-strong); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* --- 1. Shell ------------------------------------------------------------ */
+
+.sidebar { background: var(--sidebar-grad); padding-top: 20px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .14); }
+
+.logo .mark {
+  width: 28px; height: 28px; border-radius: 9px;
+  background: linear-gradient(135deg, #2aa36f, #157049);
+}
+.logo .mark .ic { width: 16px; height: 16px; }
+
+.side-nav a {
+  border-radius: 10px;
+  transition: background .2s var(--ease-out), color .2s var(--ease-out), padding-left .2s var(--ease-out);
+}
+.side-nav a:hover { padding-left: 11px; }
+[data-nav="rail"] .side-nav a:hover { padding-left: 0; }
+.side-nav a.active {
+  background: linear-gradient(90deg, rgba(100, 208, 166, .18), rgba(100, 208, 166, .05));
+  box-shadow: inset 0 0 0 1px rgba(100, 208, 166, .14);
+}
+
+.side-account { border-radius: 12px; background: rgba(255, 255, 255, .07); }
+.side-avatar { background: linear-gradient(135deg, #2aa36f, #157049); }
+
+/* Rail collapse animates instead of jumping */
+@media (min-width: 981px) {
+  .shell { transition: grid-template-columns .28s var(--ease-out); }
+}
+
+.topbar {
+  background: color-mix(in srgb, var(--canvas) 78%, transparent);
+  backdrop-filter: saturate(170%) blur(14px);
+  -webkit-backdrop-filter: saturate(170%) blur(14px);
+  border-bottom-color: var(--hairline);
+}
+.topbar .title { font-size: 18px; }
+.icon-btn {
+  border-radius: 10px;
+  border-color: var(--hairline);
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .1s ease;
+}
+.icon-btn:hover { background: var(--surface-2); }
+.icon-btn:active { transform: scale(.94); }
+
+.today-strip {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+.today-strip .dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--present) 22%, transparent); }
+
+/* --- 2. Surfaces --------------------------------------------------------- */
+
+.card, .hero { border-radius: var(--r-lg); }
+.hero {
+  border-color: var(--hairline);
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--present) 9%, transparent) 0%, transparent 55%),
+    var(--surface);
+}
+.notice { border-radius: 12px; }
+
+.btn { border-radius: 10px; min-height: 38px; padding: 0 15px; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(.98); }
+.btn.small, .table-actions .btn { border-radius: 8px; }
+.tab { transition: background .18s ease, color .18s ease, border-color .18s ease; }
+
+input, select, textarea { border-radius: 10px; min-height: 40px; }
+
+/* Tables: rounded, airy, easy to scan */
+.table-scroll, .card > table, .card > .table-scroll { border-radius: 12px; }
+th, td { padding: 11px 14px; }
+thead th { background: var(--surface-2); }
+thead th:first-child { border-top-left-radius: 10px; }
+thead th:last-child { border-top-right-radius: 10px; }
+tbody tr { transition: background .15s ease; }
+tbody tr:hover { background: color-mix(in srgb, var(--present) 5%, var(--surface-2)); }
+
+.status, .status-badge, .pill, .tag { padding: 3px 10px; }
+.avatar { background: linear-gradient(135deg, var(--surface-3), var(--surface-2)); box-shadow: inset 0 0 0 1px var(--hairline); }
+
+/* --- 3. Motion ----------------------------------------------------------- */
+
+/* Cross-fade between pages in browsers that support it (Chrome, Edge,
+   Safari 18+). Others simply load as before. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: .16s ease both vt-out; }
+::view-transition-new(root) { animation: .26s var(--ease-out) both vt-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(6px); } }
+.sidebar { view-transition-name: sidebar; }
+.tabbar { view-transition-name: tabbar; }
+
+/* Page content rises in; the first cards follow one after another */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.page > * { animation: rise .42s var(--ease-out) both; }
+.page > *:nth-child(2) { animation-delay: .04s; }
+.page > *:nth-child(3) { animation-delay: .08s; }
+.page > *:nth-child(4) { animation-delay: .12s; }
+.page > *:nth-child(n+5) { animation-delay: .16s; }
+.dashboard-kpis > *, .grid > *, .control-grid > *, .dashboard-quick > * { animation: rise .45s var(--ease-out) both; }
+.dashboard-kpis > :nth-child(2), .grid > :nth-child(2), .control-grid > :nth-child(2), .dashboard-quick > :nth-child(2) { animation-delay: .05s; }
+.dashboard-kpis > :nth-child(3), .grid > :nth-child(3), .control-grid > :nth-child(3), .dashboard-quick > :nth-child(3) { animation-delay: .1s; }
+.dashboard-kpis > :nth-child(4), .grid > :nth-child(4), .control-grid > :nth-child(4), .dashboard-quick > :nth-child(4) { animation-delay: .15s; }
+.dashboard-kpis > :nth-child(n+5), .grid > :nth-child(n+5), .control-grid > :nth-child(n+5), .dashboard-quick > :nth-child(n+5) { animation-delay: .2s; }
+
+/* Bars grow and state lines fill once on load */
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+.bar { transform-origin: bottom; animation: grow-y .7s var(--ease-out) both .15s; }
+.mini-line span { transform-origin: left; animation: grow-x .8s var(--ease-out) both .2s; }
+.stage-bar span { transform-origin: left; animation: grow-x .8s var(--ease-out) both .2s; }
+
+/* Progress bar shown by app.js while the next page loads */
+.nav-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 100;
+  background: linear-gradient(90deg, var(--present), var(--accent-soft));
+  transform-origin: left; transform: scaleX(0); opacity: 0; pointer-events: none;
+}
+.nav-progress.is-on { opacity: 1; animation: nav-load 6s cubic-bezier(.1, .7, .2, 1) forwards; }
+@keyframes nav-load { 0% { transform: scaleX(0); } 20% { transform: scaleX(.45); } 100% { transform: scaleX(.92); } }
+
+/* Buttons acknowledge a submit while the server works */
+.btn.is-busy { position: relative; color: transparent !important; pointer-events: none; }
+.btn.is-busy::after {
+  content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid var(--action-ink); border-right-color: transparent;
+  animation: spin .7s linear infinite;
+}
+.btn.secondary.is-busy::after { border-color: var(--ink); border-right-color: transparent; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* --- 4. Mobile ----------------------------------------------------------- */
+
+@media (max-width: 980px) {
+  .sidebar { transition: transform .32s var(--ease-out); border-radius: 0 20px 20px 0; }
+  [data-drawer="open"] .scrim { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: fade-in .25s ease both; }
+  @keyframes fade-in { from { opacity: 0; } }
+  .page { padding: 16px 14px calc(104px + env(safe-area-inset-bottom)); }
+  .topbar { padding: 0 12px; }
+  .topbar .title { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #navToggle { display: none; }
+
+  /* Floating, rounded tab bar */
+  .tabbar {
+    left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 6px;
+    border: 1px solid var(--hairline);
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    box-shadow: var(--sh-2);
+  }
+  .tabbar a { border-radius: 16px; padding: 7px 2px; font-size: 11px; transition: background .2s ease, color .2s ease, transform .1s ease; }
+  .tabbar a:active { transform: scale(.94); }
+  .tabbar a.active { background: var(--present-bg); color: var(--present); font-weight: 600; }
+}
+
+@media (max-width: 620px) {
+  /* 16px stops iPhone Safari from zooming into fields */
+  input, select, textarea { font-size: 16px; min-height: 44px; }
+  .btn { min-height: 44px; }
+  .table-actions .btn, .btn.small { min-height: 36px; }
+  .card { border-radius: 16px; }
+  .dashboard-head h1, .dashboard-greet h1 { font-size: 22px; }
+  .table-scroll, .card:has(> table) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
+/* --- 5. Login ------------------------------------------------------------ */
+
+body:has(.login) {
+  min-height: 100vh;
+  background:
+    radial-gradient(60% 50% at 15% 10%, color-mix(in srgb, var(--present) 16%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 90% 90%, color-mix(in srgb, var(--leave) 10%, transparent), transparent 70%),
+    var(--canvas);
+}
+.login { max-width: 420px; margin: 0 auto; padding: 10vh 16px 32px; }
+.login .card {
+  padding: 34px 30px 28px;
+  border-radius: 22px;
+  box-shadow: var(--sh-2);
+  animation: rise .5s var(--ease-out) both;
+}
+.login-mark {
+  width: 48px; height: 48px; border-radius: 14px;
+  display: grid; place-items: center; margin-bottom: 18px;
+  background: linear-gradient(135deg, #2aa36f, #0b3b2e);
+  color: #fff; box-shadow: 0 8px 20px -6px rgba(11, 59, 46, .55);
+}
+.login-mark .ic { width: 24px; height: 24px; stroke-width: 2; }
+.login .title { font-size: 24px; letter-spacing: -.02em; }
+.login .sub { margin: 6px 0 22px; }
+.login form .btn { width: 100%; min-height: 46px; margin-top: 6px; font-size: 15px; }
+.login input { min-height: 46px; }
+.login-foot { text-align: center; color: var(--faint); font-size: 12px; margin-top: 18px; }
+
+/* --- 6. Reduced motion --------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .page > *, .dashboard-kpis > *, .grid > *, .control-grid > *, .dashboard-quick > *,
+  .bar, .mini-line span, .stage-bar span, .login .card { animation: none !important; }
+  .nav-progress { display: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  .side-nav a:hover { padding-left: 8px; }
+  .btn:hover, .btn:active { transform: none; }
+}
+
+@media print {
+  .nav-progress { display: none !important; }
+  .page > * { animation: none !important; }
+}

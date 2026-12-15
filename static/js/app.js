@@ -70,4 +70,61 @@
       });
     });
   });
+
+  /* --- smooth navigation -------------------------------------------------
+     A thin bar at the top shows the next page is on its way, and a submit
+     button shows a spinner instead of looking frozen. Purely visual: links
+     and forms behave exactly as before. Downloads, new tabs and in-page
+     anchors are left alone so nothing gets stuck.
+  --------------------------------------------------------------------- */
+  var bar = document.createElement("div");
+  bar.className = "nav-progress";
+  bar.setAttribute("aria-hidden", "true");
+  document.body.appendChild(bar);
+  var resetTimer = null;
+
+  function startProgress() {
+    bar.classList.remove("is-on");
+    void bar.offsetWidth;
+    bar.classList.add("is-on");
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(stopProgress, 9000);
+  }
+
+  function stopProgress() {
+    bar.classList.remove("is-on");
+    document.querySelectorAll(".btn.is-busy").forEach(function (b) { b.classList.remove("is-busy"); });
+  }
+
+  var fileLike = /\.(csv|xlsx|xls|pdf|zip|buraq|json)(\?|$)|\/(export|backup|full-backup|payroll-backup|payslip)/i;
+
+  document.addEventListener("click", function (event) {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var link = event.target.closest("a[href]");
+    if (!link || link.id === "menuToggle2") return;
+    var href = link.getAttribute("href") || "";
+    if (!href || href.charAt(0) === "#" || /^(mailto|tel|javascript):/i.test(href)) return;
+    if (link.target && link.target !== "_self") return;
+    if (link.hasAttribute("download") || fileLike.test(href)) return;
+    if (link.origin && link.origin !== location.origin) return;
+    closeDrawer();
+    startProgress();
+  });
+
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    // Let any confirm() or validation handlers run first.
+    setTimeout(function () {
+      if (event.defaultPrevented) return;
+      if (form.target && form.target !== "_self") return;
+      if (fileLike.test(form.getAttribute("action") || "")) return;
+      startProgress();
+      var btn = event.submitter || form.querySelector("button[type=submit], .btn[type=submit]");
+      if (btn && btn.classList && btn.classList.contains("btn")) btn.classList.add("is-busy");
+    }, 0);
+  });
+
+  // Coming back with the browser Back button restores the page as it was.
+  window.addEventListener("pageshow", stopProgress);
 })();
