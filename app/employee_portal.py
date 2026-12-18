@@ -812,7 +812,30 @@ def _capture_page(employee, action: str, token: str, message: str = "", located:
         }}, function () {{ say('Location পাওয়া যায়নি। Phone-এর Location চালু করে Allow দিন।', 'bad'); loc.disabled = false; }},
         {{enableHighAccuracy: true, timeout: 20000, maximumAge: 0}});
       }};
-      sf.onsubmit = function () {{ document.getElementById('send').disabled = true; say('Selfie যাচাই হচ্ছে, একটু অপেক্ষা করুন…'); }};
+      // Phone cameras make 2-8 MB photos that time out on slow mobile uploads. Shrink to 1600 px JPEG
+      // in the browser first (the server resizes to 1800 px anyway); any problem sends the original.
+      var sent = false;
+      sf.onsubmit = function (ev) {{
+        if (sent) return true;
+        var inp = document.getElementById('photo'), f = inp.files && inp.files[0];
+        document.getElementById('send').disabled = true; say('Selfie যাচাই হচ্ছে, একটু অপেক্ষা করুন…');
+        if (!f || f.size < 700000 || !window.createImageBitmap || !window.DataTransfer) {{ sent = true; return true; }}
+        ev.preventDefault();
+        function go() {{ sent = true; sf.submit(); }}
+        createImageBitmap(f, {{imageOrientation: 'from-image'}}).then(function (bmp) {{
+          var k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+          c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+          c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+          c.toBlob(function (b) {{
+            try {{
+              if (b && b.size < f.size) {{
+                var dt = new DataTransfer(); dt.items.add(new File([b], 'selfie.jpg', {{type: 'image/jpeg'}})); inp.files = dt.files;
+              }}
+            }} catch (e) {{}}
+            go();
+          }}, 'image/jpeg', 0.85);
+        }}).catch(go);
+      }};
     }})();
     </script>""", title=f"{label}: আমার BURAQ", tabs=False)
 
